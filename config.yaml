@@ -1,0 +1,23 @@
+LLM_PROXY_PATH: /v1/chat/completions
+UPSTREAM_URL: https://api.groq.com/openai/v1/chat/completions
+MAX_BODY_BYTES: 524288
+MAX_TOKENS_CAP: 8192
+VALID_ROLES: 
+  - system 
+  - user
+  - assistant
+  - tool
+ALLOWED_MODELS:
+  - openai/gpt-oss-120b
+  - openai/gpt-oss-20b
+  - qwen/qwen3.8-27b
+AGENT_BUDGET:
+  AGENT1: 10.0
+  AGENT2: 10.0
+  AGENT3: 10.0
+  AGENT4: 10.0
+  AGENT5: 10.0
+COST_PER_REQUEST:
+  input_per_1m: 12000.0
+  output_per_1m: 36000.0
+DEFAULT_BUDGET_CAP: 10.0
