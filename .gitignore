@@ -1,2 +1,3 @@
 /swarm_env
 .env.*
+__pycache__/
