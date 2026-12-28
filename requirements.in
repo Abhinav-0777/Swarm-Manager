@@ -1,0 +1,7 @@
+pydantic
+fastapi
+pyyaml
+uvicorn
+httpx
+ruff
+python-dotenv
