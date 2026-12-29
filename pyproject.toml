@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swarm-manager"
+version = "0.1.0"
+description = "FastAPI governance proxy for AI agent swarms"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "httpx",
+    "python-dotenv",
+    "PyYAML",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (unused imports, undefined names)
+    "I",    # isort (import sorting)
+    "B",    # flake8-bugbear (common Python bugs)
+    "UP",   # pyupgrade (modern Python syntax)
+    "SIM",  # flake8-simplify
+    "ASYNC",# async/await pitfalls (blocking calls in FastAPI routes)
+    "S",    # flake8-bandit (basic security checks)
+    "RUF",  # Ruff-specific rules
+]
+ignore = [
+    "E501", # let the formatter handle line length
+    "B904", # allow bare raise / explicit HTTPException without chaining noise
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["S101", "S113"]
+"tests/*" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
