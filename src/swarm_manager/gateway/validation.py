@@ -2,8 +2,10 @@
 import json
 
 from fastapi import HTTPException, Request
+
 from src.swarm_manager.logger import logging
 from src.swarm_manager.utils import load_config
+
 
 config = load_config()
 
@@ -122,25 +124,29 @@ def check_stream(body: dict) -> None:
 
 
 def check_max_tokens(body: dict) -> None:
-    """Check that 'max_tokens', if present, is a positive integer within the cap.
+    """Check the token limit fields, if present.
+
+    Applies to both 'max_tokens' and 'max_completion_tokens'.
 
     Args:
         body: The parsed request body.
 
     Raises:
-        HTTPException: 400 if 'max_tokens' is not a positive integer, or exceeds
+        HTTPException: 400 if either field is not a positive integer, or exceeds
             MAX_TOKENS_CAP. A missing field is allowed.
     """
-    max_tokens = body.get("max_tokens")
-    if max_tokens is None:
-        return
-    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1:
-        raise HTTPException(status_code=400, detail="'max_tokens' must be a positive integer")
-    if max_tokens > config["MAX_TOKENS_CAP"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"'max_tokens' must be at most {config['MAX_TOKENS_CAP']}",
-        )
+
+    for i in ["max_tokens", "max_completion_tokens"]:
+        max_tokens = body.get(i)
+        if max_tokens is None:
+            continue
+        if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1:
+            raise HTTPException(status_code=400, detail=f"'{i}' must be a positive integer")
+        if max_tokens > config["MAX_TOKENS_CAP"]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"'{i}' must be at most {config['MAX_TOKENS_CAP']}",
+            )
 
 
 async def read_and_validate(request: Request, request_id: str, agent_id: str) -> dict:
@@ -173,7 +179,7 @@ async def read_and_validate(request: Request, request_id: str, agent_id: str) ->
         check_messages(body)
         check_stream(body)
         check_max_tokens(body)
-
+        
         return body
 
     except HTTPException as exc:
