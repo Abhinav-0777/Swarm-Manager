@@ -1,23 +1,21 @@
+import asyncio
+import json
 import os
 import time
 import uuid
-import json
-import asyncio
 from collections import defaultdict
 
 import httpx
 from dotenv import load_dotenv
-from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Request, Response
-
-load_dotenv(".env.proxy", override=True)
-
-from src.swarm_manager.logger import logging
-from src.swarm_manager.utils import load_config
+from fastapi.responses import JSONResponse
 from src.swarm_manager.gateway.auth import authenticate
 from src.swarm_manager.gateway.budget import check_budget, record_usage
 from src.swarm_manager.gateway.validation import read_and_validate
+from src.swarm_manager.logger import logging
+from src.swarm_manager.utils import load_config
 
+load_dotenv(".env.proxy", override=True)
 
 config = load_config()
 
@@ -54,7 +52,7 @@ def health():
 
 @app.post(config["LLM_PROXY_PATH"])
 async def llm_proxy(request: Request):
-    
+
     request_id = uuid.uuid4().hex[:8]
     agent_id = authenticate(request=request, request_id=request_id)
 
@@ -70,7 +68,7 @@ async def llm_proxy(request: Request):
     body["max_completion_tokens"] = min(requested_number_of_tokens, MAX_TOKENS_CAP)
 
     async with agent_locks[agent_id]:
-    
+
         check_budget(request_id, agent_id)
 
         logging.info("[%s] agent=%s request: model=%s messages=%s",

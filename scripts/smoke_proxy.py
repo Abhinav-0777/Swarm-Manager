@@ -1,9 +1,8 @@
 import os
-import httpx
 
+import httpx
 from dotenv import load_dotenv
 from src.swarm_manager.utils import load_config
-
 
 load_dotenv(".env.agent3")
 

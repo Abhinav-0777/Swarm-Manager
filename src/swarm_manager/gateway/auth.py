@@ -1,12 +1,13 @@
-import hmac
 import hashlib
+import hmac
 import secrets
 
+from dotenv import load_dotenv
 from fastapi import HTTPException, Request
-
-from src.swarm_manager.utils import load_agent_hashes
 from src.swarm_manager.logger import logging
+from src.swarm_manager.utils import load_agent_hashes
 
+load_dotenv(".env.proxy", override=True)
 
 def generate_hash() -> tuple[str, str]:
     """Generate a new agent token and its SHA-256 hash.
@@ -27,7 +28,7 @@ AGENT_TOKEN_HASHES = load_agent_hashes()
 
 def authenticate(request: Request, request_id: str) -> str:
     """Return the agent_id for a valid bearer token, else raise 401."""
-    
+
     reason = "unknown"
     unauthorized = HTTPException(
         status_code=401,

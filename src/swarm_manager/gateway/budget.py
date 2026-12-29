@@ -1,8 +1,6 @@
 from fastapi import HTTPException
-
 from src.swarm_manager.logger import logging
 from src.swarm_manager.utils import load_config
-
 
 config = load_config()
 
@@ -49,7 +47,7 @@ def calculate_cost(usage: dict) -> float:
     Returns:
         The total cost for the request as a float.
     """
-    
+
     cost_per_request = config["COST_PER_REQUEST"]
 
     input_tokens = usage.get("prompt_tokens", 0) / 1000000
@@ -69,7 +67,7 @@ def update_current_budget(agent_id: str, total_cost: float) -> None:
         agent_id: The authenticated agent making the request.
         total_cost: The calculated cost of the completed request.
     """
-    
+
     CURRENT_BUDGET_OF_AGENTS[agent_id] = round(
         CURRENT_BUDGET_OF_AGENTS.get(agent_id, 0.0) + total_cost, 6
     )
@@ -96,5 +94,5 @@ def record_usage(request_id: str, agent_id: str, usage: dict) -> str | None:
         logging.warning("[%s] agent=%s budget used up: spent=%.6f limit=%.6f",
                         request_id, agent_id, spent, limit)
         return "your budget is over"
-    
+
     return None

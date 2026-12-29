@@ -1,14 +1,13 @@
-import os
-import yaml
 import json
-from dotenv import load_dotenv
+import os
 
+import yaml
 from src.swarm_manager.logger import logging
 
 
 def load_config(config_path: str = "config.yaml") -> dict:
     try:
-        with open(config_path, "r", encoding="utf-8") as f:
+        with open(config_path, encoding="utf-8") as f:
             config = yaml.safe_load(f)
             return config if config is not None else {}
 
@@ -27,6 +26,7 @@ def load_config(config_path: str = "config.yaml") -> dict:
 
 def load_agent_hashes(env_var: str = "AGENT_TOKEN_HASHES") -> dict[str, str]:
     """Parse a JSON env var (sha256 hash -> agent_id). Fails fast at startup."""
+
     try:
         raw = os.environ[env_var]
     except KeyError as exc:
@@ -44,5 +44,5 @@ def load_agent_hashes(env_var: str = "AGENT_TOKEN_HASHES") -> dict[str, str]:
         raise RuntimeError(f"{env_var} must be a non-empty JSON object")
 
     logging.info("loaded %d agent token hash(es) from %s", len(hashes), env_var)
-    
+
     return hashes
