@@ -22,7 +22,7 @@ body = {
     "max_completion_tokens": 700
 }
 
-r = httpx.post(url=url, json=body, headers=headers, timeout=60)
+r = httpx.post(url=url, json=body, headers=headers, timeout=150)
 
 if r.status_code == 200:
     print("AI:", r.json()["choices"][0]["message"]["content"])

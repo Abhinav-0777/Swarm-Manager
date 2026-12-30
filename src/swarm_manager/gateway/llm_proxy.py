@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from src.swarm_manager.gateway.auth import authenticate
+from src.core.http_client import lifespan
 from src.swarm_manager.gateway.budget import check_budget, record_usage
 from src.swarm_manager.gateway.validation import read_and_validate
 from src.swarm_manager.logger import logging
@@ -23,7 +24,7 @@ GROQ_API_KEY = os.environ["GROQ_API_KEY"]
 
 logging.info("starting proxy: path=%s upstream=%s", config["LLM_PROXY_PATH"], config["UPSTREAM_URL"])
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 agent_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
@@ -78,8 +79,7 @@ async def llm_proxy(request: Request):
         started = time.perf_counter()
 
         try:
-            async with httpx.AsyncClient(timeout=60) as client:
-                llm_response = await client.post(config["UPSTREAM_URL"], json=body, headers=headers)
+            llm_response = await request.app.state.client.post(config["UPSTREAM_URL"], json=body, headers=headers)
         except httpx.TimeoutException:
             logging.error("[%s] upstream timeout after %.1fs", request_id, time.perf_counter() - started)
             return _error(504, "upstream did not respond in time", request_id)
