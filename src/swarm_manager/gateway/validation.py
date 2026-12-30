@@ -121,6 +121,29 @@ def check_stream(body: dict) -> None:
         raise HTTPException(status_code=400, detail="streaming is not supported yet")
 
 
+def check_tools(body: dict) -> None:
+    """Allow only local function tools in the request.
+
+    Built-in tools such as 'browser_search' or 'code_interpreter' run on the
+    provider's servers, which would bypass the proxy's egress controls.
+
+    Args:
+        body: The parsed request body.
+
+    Raises:
+        HTTPException: 400 if 'tools' is not a list, or any entry is not an
+            object with type 'function'. A missing or null field is allowed.
+    """
+
+    tools = body.get("tools")
+    if tools is None:
+        return
+    if not isinstance(tools, list) or any(
+        not isinstance(t, dict) or t.get("type") != "function" for t in tools
+    ):
+        raise HTTPException(status_code=400, detail="only function tools are allowed")
+
+
 def check_max_tokens(body: dict) -> None:
     """Check the token limit fields, if present.
 
@@ -166,6 +189,7 @@ async def read_and_validate(request: Request, request_id: str, agent_id: str) ->
         HTTPException: 400 for a malformed body or field, 403 for a model that is
             not allowed, 413 for a body that is too large.
     """
+
     try:
         check_content_length(request.headers.get("Content-Length"))
 
@@ -177,6 +201,7 @@ async def read_and_validate(request: Request, request_id: str, agent_id: str) ->
         check_messages(body)
         check_stream(body)
         check_max_tokens(body)
+        check_tools(body)
 
         return body
 
