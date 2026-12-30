@@ -2,10 +2,8 @@
 import json
 
 from fastapi import HTTPException, Request
-
 from src.swarm_manager.logger import logging
 from src.swarm_manager.utils import load_config
-
 
 config = load_config()
 
@@ -179,7 +177,7 @@ async def read_and_validate(request: Request, request_id: str, agent_id: str) ->
         check_messages(body)
         check_stream(body)
         check_max_tokens(body)
-        
+
         return body
 
     except HTTPException as exc:

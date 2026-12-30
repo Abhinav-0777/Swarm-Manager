@@ -9,8 +9,8 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
-from src.swarm_manager.gateway.auth import authenticate
 from src.core.http_client import lifespan
+from src.swarm_manager.gateway.auth import authenticate
 from src.swarm_manager.gateway.budget import check_budget, record_usage
 from src.swarm_manager.gateway.validation import read_and_validate
 from src.swarm_manager.logger import logging
