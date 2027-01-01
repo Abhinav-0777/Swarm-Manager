@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from src.core.http_client import lifespan
+from src.guards.timeout_guard import check_blocked, record_timeout, reset_timeouts
 from src.swarm_manager.gateway.auth import authenticate
 from src.swarm_manager.gateway.budget import check_budget, record_usage
 from src.swarm_manager.gateway.validation import read_and_validate
@@ -70,7 +71,15 @@ async def llm_proxy(request: Request):
 
     async with agent_locks[agent_id]:
 
-        check_budget(request_id, agent_id)
+        check_blocked(
+            request_id=request_id,
+            agent_id=agent_id
+        )
+
+        check_budget(
+            request_id=request_id,
+            agent_id=agent_id
+        )
 
         logging.info("[%s] agent=%s request: model=%s messages=%s",
                     request_id, agent_id, body["model"], len(body["messages"]))
@@ -80,6 +89,10 @@ async def llm_proxy(request: Request):
 
         try:
             llm_response = await request.app.state.client.post(config["UPSTREAM_URL"], json=body, headers=headers)
+        except httpx.ReadTimeout:
+            record_timeout(agent_id=agent_id)
+            logging.error("[%s] agent=%s read timeout", request_id, agent_id)
+            return _error(504, "upstream did not respond in time", request_id)
         except httpx.TimeoutException:
             logging.error("[%s] upstream timeout after %.1fs", request_id, time.perf_counter() - started)
             return _error(504, "upstream did not respond in time", request_id)
@@ -97,6 +110,8 @@ async def llm_proxy(request: Request):
         log("[%s] agent=%s response: status=%s latency_ms=%.0f prompt_tokens=%s completion_tokens=%s",
             request_id, agent_id, llm_response.status_code, latency_ms,
             usage.get("prompt_tokens", "?"), usage.get("completion_tokens", "?"))
+
+        reset_timeouts(agent_id=agent_id)
 
         warning = record_usage(request_id, agent_id, usage)
 
