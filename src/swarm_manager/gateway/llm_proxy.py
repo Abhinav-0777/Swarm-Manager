@@ -9,8 +9,8 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
-from src.core.http_client import lifespan
-from src.guards.timeout_guard import check_blocked, record_timeout, reset_timeouts
+from src.swarm_manager.core.http_client import lifespan
+from src.swarm_manager.guards.timeout_guard import check_blocked, record_timeout, reset_timeouts
 from src.swarm_manager.gateway.auth import authenticate
 from src.swarm_manager.gateway.budget import check_budget, record_usage
 from src.swarm_manager.gateway.validation import read_and_validate
